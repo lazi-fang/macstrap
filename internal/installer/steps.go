@@ -115,15 +115,15 @@ func (ins *Installer) Run() error {
 					"# ── P10k config ──────────────────────────────────────\n[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh")
 			}
 		case 9:
-			skipped, err = installCask("font-meslo-lg-nerd-font", "/Library/Fonts/MesloLGSNerdFont-Regular.ttf")
+			skipped, err = installCask("font-meslo-lg-nerd-font")
 		case 10:
-			skipped, err = installCask("visual-studio-code", "/Applications/Visual Studio Code.app")
+			skipped, err = installCask("visual-studio-code")
 		case 11:
-			skipped, err = installCask("wezterm", "/Applications/WezTerm.app")
+			skipped, err = installCask("wezterm")
 		case 12:
 			skipped, err = restoreWezterm(ins.WeztermData)
 		case 13:
-			skipped, err = installCask("orbstack", "/Applications/OrbStack.app")
+			skipped, err = installCask("orbstack")
 		case 14:
 			skipped, err = setDefaultShell()
 		}
@@ -251,8 +251,9 @@ func brewInstall(pkg string) (bool, error) {
 	return false, run(brewPrefix()+"/bin/brew", "install", "--quiet", pkg)
 }
 
-func installCask(pkg, appPath string) (bool, error) {
-	if _, err := os.Stat(appPath); err == nil {
+func installCask(pkg string) (bool, error) {
+	out, _ := exec.Command(brewPrefix()+"/bin/brew", "list", "--cask", pkg).Output()
+	if strings.TrimSpace(string(out)) != "" {
 		return true, nil
 	}
 	return false, run(brewPrefix()+"/bin/brew", "install", "--quiet", "--cask", pkg)
